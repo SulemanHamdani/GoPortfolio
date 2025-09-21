@@ -1,0 +1,19 @@
+# Binaries
+/bin/
+/dist/
+
+# Build cache
+*.out
+
+# Modules cache (not committed)
+/vendor/
+
+# Editors
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+
+# Local storage (uploads)
+/storage/
