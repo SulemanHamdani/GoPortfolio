@@ -31,32 +31,35 @@ func NewRouter(db *gorm.DB, cfg config.Config) chi.Router {
         MaxAge:           300, // Maximum value not ignored by any of major browsers
     }))
 
-	// Health endpoints
-	hh := handler.NewHealthHandler()
-	r.Get("/health", hh.Liveness)
+	// Group all API routes under a common prefix
+    r.Route(cfg.APIPrefix, func(r chi.Router) {
+		// Health endpoints
+		hh := handler.NewHealthHandler()
+		r.Get("/health", hh.Liveness)
 
-	// Swagger UI (requires docs package; generated via swag init)
-	r.Get("/swagger/*", httpSwagger.WrapHandler)
+		// Swagger UI (requires docs package; generated via swag init)
+		r.Get("/swagger/*", httpSwagger.WrapHandler)
 
-    // API v1
-    r.Route("/api/v1", func(r chi.Router) {
-        userRepo := repository.NewUserRepository(db)
-        userSvc := service.NewUserService(userRepo)
-		uh := handler.NewUserHandler(userSvc)
+        // API v1
+        r.Route("/api/v1", func(r chi.Router) {
+            userRepo := repository.NewUserRepository(db)
+            userSvc := service.NewUserService(userRepo)
+			uh := handler.NewUserHandler(userSvc)
 
-		r.Get("/users", uh.List)
-		r.Post("/users", uh.Create)
-		r.Get("/users/{id}", uh.GetByID)
+			r.Get("/users", uh.List)
+			r.Post("/users", uh.Create)
+			r.Get("/users/{id}", uh.GetByID)
 
-		narrationRepo := repository.NewNarrationRepository(db)
-		narrationSvc := service.NewNarrationService(narrationRepo)
-		nh := handler.NewNarrationHandler(narrationSvc, cfg.UploadDir)
+			narrationRepo := repository.NewNarrationRepository(db)
+			narrationSvc := service.NewNarrationService(narrationRepo)
+			nh := handler.NewNarrationHandler(narrationSvc, cfg.UploadDir)
 
-		 r.Get("/narrations", nh.List)
-		 r.Get("/narrations/{id}", nh.GetByID)
-		 r.Get("/narrations/{id}/audio", nh.Audio)
-		 r.Get("/narrations/{id}/transcript", nh.Transcript)
-		 r.Post("/narrations", nh.Create)
+			 r.Get("/narrations", nh.List)
+			 r.Get("/narrations/{id}", nh.GetByID)
+			 r.Get("/narrations/{id}/audio", nh.Audio)
+			 r.Get("/narrations/{id}/transcript", nh.Transcript)
+			 r.Post("/narrations", nh.Create)
+        })
     })
 
 	return r

@@ -9,6 +9,7 @@ import (
 type Config struct {
     HTTPPort           string
     UploadDir          string
+    APIPrefix          string
     DBHost             string
     DBPort             string
     DBUser             string
@@ -26,6 +27,7 @@ func New() Config {
     return Config{
         HTTPPort:          getEnv("PORT", "8080"),
         UploadDir:         getEnv("UPLOAD_DIR", "storage"),
+        APIPrefix:         getEnv("API_PREFIX", "/go"),
         DBHost:            getEnv("DB_HOST", "127.0.0.1"),
         DBPort:            getEnv("DB_PORT", "3306"),
         DBUser:            getEnv("DB_USER", "root"),
